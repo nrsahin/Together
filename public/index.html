@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Together</title>
+<link rel="icon" type="image/png" href="/logo.png">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-3: #e2e8f0;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --primary-ink: #ffffff;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --warn-border: #fde68a;
+    --bad: #dc2626;
+    --bad-soft: #fef2f2;
+    --bad-border: #fecaca;
+    --radius-lg: 16px;
+    --radius-md: 11px;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+  }
+
+  main {
+    max-width: 1260px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: calc(100vh - 28px);
+  }
+
+  /* ---- Top Navigation Bar ---- */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+  }
+  .brand-logo {
+    height: 34px;
+    width: auto;
+    max-width: 150px;
+    object-fit: contain;
+    display: block;
+  }
+  .brand-logo[hidden] { display: none; }
+  .brand-fallback {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1rem;
+  }
+  .brand-fallback[hidden] { display: none; }
+  h1 {
+    font: 700 1.2rem/1.1 "Inter", system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+  }
+  .dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16); }
+  .dot.wait { background: var(--warn); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16); }
+
+  .user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px 4px 5px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .user-pill[hidden] { display: none; }
+  .avatar, .avatar-fallback {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .avatar[hidden], .avatar-fallback[hidden] { display: none !important; }
+  .avatar-fallback {
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .signout { margin: 0; }
+  .linkbtn {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .linkbtn:hover { color: var(--text); background: var(--surface-2); border-color: var(--line-strong); }
+
+  /* ---- Buttons & Inputs ---- */
+  .primary {
+    background: var(--primary);
+    color: var(--primary-ink);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.08s, box-shadow 0.15s;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18);
+  }
+  .primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .primary:active:not(:disabled) { transform: translateY(1px); }
+  .primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+  .secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .secondary:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .danger-btn {
+    background: var(--bad-soft);
+    color: var(--bad);
+    border: 1px solid var(--bad-border);
+    border-radius: 9px;
+    padding: 7px 13px;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .danger-btn:hover { background: #fee2e2; border-color: #fca5a5; }
+
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* ---- Dashboard (Lobby) ---- */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .dashboard[hidden] { display: none; }
+
+  .dash-hero {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 26px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .dash-hero h2 {
+    margin: 0 0 6px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .dash-hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+    max-width: 680px;
+  }
+
+  .dash-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+  .card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+  }
+  .card-icon.alt {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border-color: #a7f3d0;
+  }
+  .dash-card h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .dash-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.91rem;
+  }
+  .field-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: auto;
+  }
+  .dash-input {
+    flex: 1 1 175px;
+    min-width: 0;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font: inherit;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dash-input:focus { background: var(--surface); border-color: var(--primary); outline: none; }
+  .dash-input.code-input { letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+  .dash-input::placeholder { letter-spacing: normal; text-transform: none; color: #94a3b8; font-weight: 400; }
+
+  .waiting-box {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    text-align: center;
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+  .waiting-box[hidden] { display: none; }
+  .spinner {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 3px solid var(--primary-border);
+    border-top-color: var(--primary);
+    animation: spin 0.85s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- Active Collaboration Room Workspace ---- */
+  .room-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+  .room-workspace[hidden] { display: none; }
+
+  .room-bar {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .room-code-badge {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--primary);
+    font-size: 0.9rem;
+  }
+  .role-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--ok-soft);
+    color: var(--ok);
+    border: 1px solid #a7f3d0;
+  }
+  .member-count-pill {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .room-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .mini-btn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    padding: 6px 11px;
+    font: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .mini-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .mini-btn.is-on {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary);
+  }
+
+  /* Admin Pending Join Requests */
+  .requests-panel {
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 10px;
+  }
+  .requests-panel[hidden] { display: none; }
+  .requests-title { font-size: 0.88rem; font-weight: 700; color: #92400e; margin: 0; }
+  .request-list { display: flex; flex-wrap: wrap; gap: 10px; }
+  .request-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 7px 11px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .req-actions { display: flex; gap: 6px; margin-left: 6px; }
+  .approve-btn {
+    background: var(--ok);
+    color: #ffffff;
+    border: 0;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .approve-btn:hover { filter: brightness(0.95); }
+  .reject-btn {
+    background: var(--bad-soft);
+    color: var(--bad);
+    border: 1px solid var(--bad-border);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .reject-btn:hover { background: #fee2e2; }
+
+  /* ---- Main Stage (Light Mode Workspace) ---- */
+  .stage {
+    position: relative;
+    background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    overflow: hidden;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 440px;
+    height: calc(100vh - 215px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  .stage:fullscreen, .stage:-webkit-full-screen, .stage.maximized {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+    z-index: 50;
+  }
+
+  #main {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #0f172a;
+    z-index: 1;
+  }
+  #main[hidden] { display: none; }
+
+  /* Pinned Member Spotlight Screen */
+  .pin-stage {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 195px 92px 20px;
+    z-index: 2;
+  }
+  .pin-stage[hidden] { display: none; }
+  .pin-stage video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    background: #0f172a;
+  }
+  .pin-stage video.mirror { transform: scaleX(-1); }
+  .pin-avatar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .pin-avatar-wrap img, .pin-avatar-wrap .pin-init {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ffffff;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  }
+  .pin-avatar-wrap img[hidden], .pin-avatar-wrap .pin-init[hidden] { display: none !important; }
+  .pin-avatar-wrap .pin-init {
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 2.75rem;
+  }
+  .pin-avatar-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .unpin-top-btn {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+  .unpin-top-btn:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+  .sharing-overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    background: rgba(248, 250, 252, 0.94);
+    z-index: 3;
+  }
+  .sharing-overlay[hidden] { display: none; }
+  .sharing-overlay strong { color: var(--text); font-size: 1.25rem; }
+
+  .chip {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    max-width: 60%;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-size: 0.83rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    transition: opacity 0.2s;
+    z-index: 6;
+  }
+  .chip[hidden] { display: none; }
+
+  /* ---- Joined Members Grid ---- */
+  #tiles {
+    position: absolute;
+    transition: all 0.2s ease;
+  }
+  #tiles.profiles-hidden { display: none !important; }
+
+  .stage.meet-mode #tiles {
+    inset: 0;
+    padding: 18px 18px 86px;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+    grid-auto-rows: var(--row-h, 1fr);
+    overflow-y: auto;
+    z-index: 2;
+  }
+
+  .stage:not(.meet-mode) #tiles {
+    top: 14px;
+    right: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 172px;
+    max-height: calc(100% - 96px);
+    overflow-y: auto;
+    z-index: 4;
+  }
+
+  #tiles::-webkit-scrollbar { width: 6px; }
+  #tiles::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+
+  /* Member Card */
+  .tile-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  .tile-card:hover { border-color: var(--primary); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.12); }
+  .stage:not(.meet-mode) .tile-card {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    flex-shrink: 0;
+    border-radius: 12px;
+  }
+  .tile-card.is-pinned {
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+  }
+  .tile-card video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #0f172a;
+  }
+  .tile-card.no-video video { display: none; }
+
+  /* Profile Photo + Name Center Display inside Member Card */
+  .tile-profile-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    text-align: center;
+    z-index: 1;
+    max-width: 100%;
+  }
+  .tile-card:not(.no-video) .tile-profile-center { display: none; }
+
+  .tile-profile-center img, .tile-profile-center .t-big-init {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary-border);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+  .tile-profile-center img[hidden], .tile-profile-center .t-big-init[hidden] { display: none !important; }
+  .tile-profile-center .t-big-init {
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.7rem;
+  }
+  .tile-center-name {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text);
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tile-center-role {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ok);
+    background: var(--ok-soft);
+    border: 1px solid #a7f3d0;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .stage:not(.meet-mode) .tile-profile-center { gap: 4px; padding: 6px; }
+  .stage:not(.meet-mode) .tile-profile-center img,
+  .stage:not(.meet-mode) .tile-profile-center .t-big-init {
+    width: 38px;
+    height: 38px;
+    font-size: 0.9rem;
+    border-width: 2px;
+  }
+  .stage:not(.meet-mode) .tile-center-name,
+  .stage:not(.meet-mode) .tile-center-role { display: none; }
+
+  /* Bottom Name Pill (shown when video is active or in sidebar strip) */
+  .tile-label {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    max-width: calc(100% - 20px);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--line-strong);
+    padding: 4px 10px 4px 5px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .stage.meet-mode .tile-card.no-video .tile-label { display: none; }
+  .tile-label img, .tile-label .t-init {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .tile-label img[hidden], .tile-label .t-init[hidden] { display: none !important; }
+  .tile-label .t-init {
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.64rem;
+  }
+  .stage:not(.meet-mode) .tile-label {
+    left: 6px;
+    bottom: 6px;
+    max-width: calc(100% - 12px);
+    padding: 2px 7px 2px 4px;
+    font-size: 0.71rem;
+  }
+  .stage:not(.meet-mode) .tile-label img,
+  .stage:not(.meet-mode) .tile-label .t-init { width: 14px; height: 14px; font-size: 0.58rem; }
+
+  /* Card Top-Right Actions (Pin + Hide + Admin Kick) */
+  .tile-actions {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    z-index: 3;
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .tile-card:hover .tile-actions,
+  .tile-card.is-pinned .tile-actions,
+  .tile-actions:focus-within { opacity: 1; }
+
+  .tile-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .tile-icon-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  .tile-card.is-pinned .pin-btn {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+  .tile-icon-btn.hide-card:hover { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+  .tile-icon-btn.kick:hover { background: var(--bad-soft); border-color: var(--bad-border); color: var(--bad); }
+  .tile-icon-btn svg { width: 14px; height: 14px; fill: currentColor; }
+  .stage:not(.meet-mode) .tile-actions { top: 5px; right: 5px; gap: 4px; }
+  .stage:not(.meet-mode) .tile-icon-btn { width: 24px; height: 24px; }
+  .stage:not(.meet-mode) .tile-icon-btn svg { width: 12px; height: 12px; }
+
+  /* ---- Hidden Profiles Restore Pill on Stage ---- */
+  .hidden-cards-pill {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .hidden-cards-pill[hidden] { display: none; }
+  .hidden-cards-pill:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+  /* ---- Floating Self Card (Video or Profile Photo, Hideable) ---- */
+  .self-pip {
+    position: absolute;
+    right: 20px;
+    bottom: 88px;
+    width: 156px;
+    aspect-ratio: 3 / 4;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 2px solid var(--primary);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+  .stage:not(.meet-mode) .self-pip {
+    right: auto;
+    left: 18px;
+  }
+  .self-pip[hidden] { display: none; }
+  .self-pip video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    background: #0f172a;
+  }
+  .self-pip.no-video video { display: none; }
+
+  .self-pip-avatar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .self-pip:not(.no-video) .self-pip-avatar { display: none; }
+  .self-pip-avatar img, .self-pip-avatar .self-init {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primary-border);
+  }
+  .self-pip-avatar img[hidden], .self-pip-avatar .self-init[hidden] { display: none !important; }
+  .self-pip-avatar .self-init {
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.35rem;
+  }
+
+  .self-pip-top {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    left: 7px;
+    z-index: 3;
+    display: flex;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .self-pip-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  }
+  .self-pip-btn:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+  .self-pip-btn svg { width: 13px; height: 13px; fill: currentColor; }
+
+  .self-pip-label {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .show-self-pill {
+    position: absolute;
+    right: 20px;
+    bottom: 88px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .stage:not(.meet-mode) .show-self-pill { right: auto; left: 18px; }
+  .show-self-pill[hidden] { display: none; }
+  .show-self-pill:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+  /* ---- Bottom Control Dock (Light Mode Floating Bar) ---- */
+  .bar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    transition: opacity 0.2s;
+    z-index: 7;
+  }
+  .stage.idle .bar, .stage.idle .chip { opacity: 0; pointer-events: none; }
+  .stage.idle { cursor: none; }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .group { display: flex; align-items: center; gap: 6px; }
+  .btn {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; }
+  .btn:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+  .swap .b { display: none; }
+  .swap.flip .a { display: none; }
+  .swap.flip .b { display: block; }
+  #time { font-size: 0.83rem; margin-left: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); font-weight: 600; }
+
+  #seek {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 16px;
+    margin: 0 0 6px;
+    background: transparent;
+    cursor: pointer;
+    --pct: 0%;
+  }
+  #seek:disabled { cursor: default; opacity: 0.45; }
+  #seek::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--primary) var(--pct), var(--surface-3) var(--pct));
+  }
+  #seek::-moz-range-track { height: 4px; border-radius: 2px; background: var(--surface-3); }
+  #seek::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--primary); }
+  #seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  }
+  #seek::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 2px solid #ffffff;
+  }
+
+  /* ---- All Room Members Panel Below Stream Screen ---- */
+  .members-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .members-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .members-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .members-title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .members-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+  .members-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .members-chevron {
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+    transition: transform 0.2s ease;
+  }
+  .members-panel.is-collapsed .members-chevron {
+    transform: rotate(-90deg);
+  }
+  .members-panel.is-collapsed .members-list {
+    display: none;
+  }
+  .members-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 10px;
+  }
+  .member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .member-row:hover {
+    border-color: var(--line-strong);
+    background: var(--surface);
+  }
+  .member-row.is-hidden-card {
+    opacity: 0.78;
+    border-style: dashed;
+  }
+  .member-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .member-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .member-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .member-name {
+    font-size: 0.89rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .member-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .member-tag.admin {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border: 1px solid #a7f3d0;
+  }
+  .member-tag.you {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+  }
+  .member-substatus {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .member-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .row-action-btn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font: inherit;
+    font-size: 0.77rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .row-action-btn:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .row-action-btn.is-active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+  .row-action-btn.is-hidden-state {
+    background: var(--warn-soft);
+    border-color: var(--warn-border);
+    color: var(--warn);
+  }
+  .row-action-btn.kick:hover {
+    background: var(--bad-soft);
+    border-color: var(--bad-border);
+    color: var(--bad);
+  }
+
+  @media (max-width: 720px) {
+    .stage { height: 68vh; min-height: 380px; }
+    .self-pip { width: 112px; right: 12px; bottom: 82px; border-radius: 12px; }
+    .stage:not(.meet-mode) .self-pip { left: 12px; right: auto; }
+    .self-pip-avatar img, .self-pip-avatar .self-init { width: 44px; height: 44px; font-size: 1rem; }
+    .pin-stage { padding: 14px 118px 82px 14px; }
+    .stage:not(.meet-mode) #tiles { width: 112px; }
+    .tile-actions { opacity: 1; }
+  }
+
+  #log { color: var(--muted); font-size: 0.87rem; min-height: 1.3em; margin: 0; padding: 0 4px; font-weight: 500; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <img src="/logo.png" alt="Together" class="brand-logo" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+      <div class="brand-fallback" hidden aria-hidden="true">T</div>
+      <h1>Together</h1>
+    </div>
+
+    <span class="status-pill"><span class="dot" id="dot"></span><span id="statusText">Ready</span></span>
+
+    <span class="user-pill" id="userPill" hidden>
+      <img class="avatar" id="whoAvatar" alt="" hidden>
+      <span class="avatar-fallback" id="whoInitials" hidden></span>
+      <span id="who"></span>
+    </span>
+
+    <form class="signout" method="post" action="/logout"><button class="linkbtn" type="submit">Sign out</button></form>
+  </header>
+
+  <!-- Step 1: Dashboard (Lobby) -->
+  <section class="dashboard" id="dashboard" aria-label="Room dashboard">
+
+    <div class="dash-card">
+      <div class="card-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      </div>
+      <h3>Create a Room</h3>
+      <div class="field-row">
+        <input type="text" class="dash-input code-input" id="createCodeInput" placeholder="Custom code (optional)" maxlength="12" aria-label="Custom room code">
+        <button class="primary" id="createRoomBtn" type="button">Create Room</button>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="card-icon alt" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3h-2v3H5V5h10v3h2V5a2 2 0 0 0-2-2zm-1.5 6.5L12.09 10.91 14.17 13H8v2h6.17l-2.08 2.09L13.5 18.5 18 14l-4.5-4.5z"/></svg>
+      </div>
+      <h3>Join a Room</h3>
+      <div class="field-row">
+        <input type="text" class="dash-input" id="joinInput" placeholder="Enter code or paste link..." aria-label="Room code or invite link">
+        <button class="secondary" id="joinRoomBtn" type="button">Request to Join</button>
+      </div>
+    </div>
+
+    <div class="waiting-box" id="waitingBox" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <strong id="waitingTitle">Waiting for admin approval…</strong>
+      <p id="waitingDesc" style="margin:0;color:var(--muted);">Your request has been sent to the room host.</p>
+      <button class="danger-btn" id="cancelRequestBtn" type="button">Cancel Request</button>
+    </div>
+  </section>
+
+  <!-- Step 2: Inside the Meeting Room -->
+  <section class="room-workspace" id="workspace" hidden>
+    <div class="room-bar">
+      <span class="room-code-badge" id="activeRoomCode">------</span>
+      <span class="role-badge" id="roleBadge" hidden>Admin</span>
+      <span class="member-count-pill" id="memberCountPill">1 member</span>
+
+      <div class="room-actions">
+        <button class="mini-btn" id="toggleOthersBtn" type="button">Hide Other Profiles</button>
+        <button class="mini-btn" id="toggleSelfCardBtn" type="button">Hide Self Card</button>
+        <button class="mini-btn" id="copyCodeBtn" type="button">Copy Code</button>
+        <button class="mini-btn" id="copyLinkBtn" type="button">Copy Link</button>
+        <button class="danger-btn" id="leaveRoomBtn" type="button">Leave Room</button>
+      </div>
+    </div>
+
+    <!-- Admin Approval Queue -->
+    <div class="requests-panel" id="requestsPanel" hidden>
+      <p class="requests-title">Pending Join Requests</p>
+      <div class="request-list" id="requestList"></div>
+    </div>
+
+    <!-- Main Stage -->
+    <section class="stage meet-mode" id="stage" aria-label="Collaboration stage">
+      <video id="main" autoplay playsinline hidden></video>
+
+      <!-- Pinned Member Spotlight Screen -->
+      <div class="pin-stage" id="pinStage" hidden>
+        <button class="unpin-top-btn" id="unpinTopBtn" type="button" title="Unpin screen">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>
+          <span>Unpin</span>
+        </button>
+        <video id="pinVideo" autoplay playsinline hidden></video>
+        <div class="pin-avatar-wrap" id="pinAvatarWrap" hidden></div>
+      </div>
+
+      <div class="sharing-overlay" id="sharing" hidden>
+        <strong>You are sharing your screen</strong>
+        <p>Everyone in the room can view your shared screen live.</p>
+        <button class="primary" id="stopShare" type="button">Stop sharing</button>
+      </div>
+
+      <div class="chip" id="chip" hidden></div>
+      <button class="hidden-cards-pill" id="hiddenCardsPill" type="button" hidden></button>
+
+      <!-- Joined Members Grid -->
+      <div id="tiles"></div>
+
+      <!-- Floating Self Card (Video or Profile Photo, Hideable) -->
+      <div class="self-pip no-video" id="selfPip" aria-label="Your camera or profile card">
+        <video id="selfVideo" autoplay playsinline muted></video>
+        <div class="self-pip-avatar" id="selfPipAvatar"></div>
+        <div class="self-pip-top">
+          <button class="self-pip-btn" id="pinSelfBtn" type="button" title="Pin your screen">
+            <svg viewBox="0 0 24 24"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>
+          </button>
+          <button class="self-pip-btn" id="hideSelfBtn" type="button" title="Hide self card" aria-label="Hide self card">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="self-pip-label" id="selfPipLabel">You</div>
+      </div>
+
+      <button class="show-self-pill" id="showSelfPill" type="button" hidden>
+        <span>Show Self Card</span>
+      </button>
+
+      <!-- Bottom Media & Call Controls -->
+      <div class="bar" id="bar">
+        <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Seek" disabled>
+        <div class="row">
+          <div class="group">
+            <button class="btn" id="back" title="Back 10 seconds (J)" aria-label="Back 10 seconds" disabled>
+              <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="16.2" text-anchor="middle" font-size="7" font-weight="700" font-family="system-ui,sans-serif">10</text></svg>
+            </button>
+            <button class="btn swap" id="toggle" title="Play / Pause (Space)" aria-label="Play or pause" disabled>
+              <svg class="a" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg class="b" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            </button>
+            <button class="btn" id="fwd" title="Forward 10 seconds (L)" aria-label="Forward 10 seconds" disabled>
+              <svg viewBox="0 0 24 24"><g transform="translate(24 0) scale(-1 1)"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></g><text x="12" y="16.2" text-anchor="middle" font-size="7" font-weight="700" font-family="system-ui,sans-serif">10</text></svg>
+            </button>
+            <button class="btn swap" id="vol" title="Mute / Unmute All Audio (M)" aria-label="Mute or unmute all audio">
+              <svg class="a" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+              <svg class="b" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+            </button>
+            <span id="time"></span>
+          </div>
+          <div class="group">
+            <button class="btn" id="mic" title="Microphone" aria-label="Microphone" disabled>
+              <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+            </button>
+            <button class="btn" id="cam" title="Camera" aria-label="Camera" disabled>
+              <svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+            </button>
+            <button class="btn" id="screen" title="Share screen" aria-label="Share screen" disabled>
+              <svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4z"/><path d="M12 8l-3 3h2v3h2v-3h2z"/></svg>
+            </button>
+            <button class="btn" id="fileBtn" title="Stream media file" aria-label="Stream media file" disabled>
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z"/></svg>
+            </button>
+            <button class="btn swap" id="fs" title="Fullscreen (F)" aria-label="Fullscreen">
+              <svg class="a" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5V5zm9 0h5v5h-2V7h-3V5zM5 14h2v3h3v2H5v-5zm12 0h2v5h-5v-2h3v-3z"/></svg>
+              <svg class="b" viewBox="0 0 24 24"><path d="M8 5h2v5H5V8h3V5zm6 0h2v3h3v2h-5V5zM5 14h5v5H8v-3H5v-2zm9 0h5v2h-3v3h-2v-5z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All Room Members List (Including Admin/Host) Below Stream Screen -->
+    <section class="members-panel" id="membersPanel" aria-label="All room members list">
+      <div class="members-header" id="membersHeader" role="button" tabindex="0" aria-expanded="true">
+        <div class="members-header-left">
+          <h3 class="members-title">All Room Members</h3>
+          <span class="members-badge" id="membersBadgeCount">1</span>
+        </div>
+        <div class="members-header-actions">
+          <button class="row-action-btn" id="panelToggleOthersBtn" type="button">Hide Other Profiles</button>
+          <svg class="members-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+      <div class="members-list" id="membersList"></div>
+    </section>
+  </section>
+
+  <input type="file" id="file" accept="video/*,audio/*" hidden>
+  <p id="log" role="status"></p>
+</main>
+<script src="user.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
